@@ -2367,6 +2367,14 @@ def update_market_data_status(
         context_state["fallback_since_at"] = ""
     elif payload.get("last_error"):
         context_state["last_error"] = str(payload.get("last_error"))
+        if not context_state.get("last_success_at"):
+            preserved_success_at = str(market_state.get("last_success_at") or "")
+            if not preserved_success_at:
+                for other_context in contexts.values():
+                    if isinstance(other_context, dict) and other_context.get("last_success_at"):
+                        preserved_success_at = str(other_context["last_success_at"])
+                        break
+            context_state["last_success_at"] = preserved_success_at
         context_state["fallback_since_at"] = str(
             context_state.get("fallback_since_at") or context_state.get("last_sync_at") or ""
         )

@@ -17,6 +17,7 @@ def _fake_prices(rows: int = 120) -> pd.DataFrame:
             "low": close - 0.6,
             "close": close,
             "volume": 1000 + idx * 5,
+            "data_source": "market",
         }
     )
 
@@ -27,8 +28,39 @@ def test_closed_trade_report_is_generated_after_position_exit(isolated_storage, 
     trader_engine = load_module("engines.trader_engine")
     reports = load_module("core.trader_reports")
 
-    monkeypatch.setattr(paper_engine, "load_prices", lambda symbol, config: _fake_prices())
-    monkeypatch.setattr(paper_engine, "_should_buy", lambda latest, config: (True, 0.91))
+    monkeypatch.setattr(
+        paper_engine,
+        "load_market_data_result",
+        lambda symbols, config, requested_by="worker_cycle": {
+            "frames": {str(symbol).upper(): _fake_prices() for symbol in symbols},
+            "status": {
+                "provider": "yahoo",
+                "status": "healthy",
+                "last_sync_at": "2026-04-21T00:00:00+00:00",
+                "last_source": "market",
+                "source_breakdown": {"market": len(symbols), "cached": 0, "fallback": 0, "unknown": 0},
+                "symbols": [str(symbol).upper() for symbol in symbols],
+                "requested_by": requested_by,
+                "last_error": "",
+            },
+        },
+    )
+    monkeypatch.setattr(
+        paper_engine,
+        "_evaluate_buy_signal",
+        lambda latest, config: {
+            "buy": True,
+            "score": 0.91,
+            "trend_ok": True,
+            "score_ok": True,
+            "rsi_ok": True,
+            "atr_ok": True,
+            "structure_ok": True,
+            "momentum_ok": True,
+            "trend_alignment": "aligned",
+            "rejection_reasons": [],
+        },
+    )
     monkeypatch.setattr(paper_engine, "_should_sell", lambda position, latest, holding_minutes, config: (False, ""))
 
     state = state_store.load_bot_state()

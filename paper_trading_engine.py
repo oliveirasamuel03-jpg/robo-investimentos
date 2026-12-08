@@ -30,6 +30,7 @@ from core.config import (
     RUNTIME_DIR,
     STRATEGY_DECISION_BRIDGE_TRACE_ENABLED,
     SWING_VALIDATION_RECOMMENDED_WATCHLIST,
+    DAILY_LOSS_LIMIT_BRL_DEFAULT,
     VALIDATION_DEFAULT_MAX_OPEN_POSITIONS,
     VALIDATION_INITIAL_CAPITAL_BRL,
     VALIDATION_TRADING_MODE,
@@ -111,7 +112,7 @@ class PaperTradingConfig:
     holding_minutes: int = 60
     history_limit: int = MARKET_DATA_HISTORY_LIMIT
     allow_new_entries: bool = True
-    daily_loss_limit_brl: float = 0.0
+    daily_loss_limit_brl: float = DAILY_LOSS_LIMIT_BRL_DEFAULT
     daily_loss_day_key: str = ""
     daily_realized_pnl_brl: float = 0.0
     daily_loss_block_active: bool = False
