@@ -15,7 +15,14 @@ def test_should_send_alert_respects_disabled_mode(isolated_storage):
     assert result["allowed"] is False
 
 
-def test_should_send_alert_respects_cooldown(isolated_storage):
+def test_should_send_alert_respects_cooldown(isolated_storage, monkeypatch):
+    monkeypatch.setenv("PRODUCTION_MODE", "true")
+    monkeypatch.setenv("ALERT_EMAIL_ENABLED", "true")
+    monkeypatch.setenv("ALERT_EMAIL_PROVIDER", "resend")
+    monkeypatch.setenv("ALERT_EMAIL_TO", "test@example.com")
+    monkeypatch.setenv("ALERT_EMAIL_FROM", "alerts@example.com")
+    monkeypatch.setenv("RESEND_API_KEY", "test-resend-key")
+
     state_store = load_module("core.state_store")
     alerts = load_module("core.alerts")
 
